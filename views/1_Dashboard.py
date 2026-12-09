@@ -60,7 +60,9 @@ try:
 
     @st.cache_data(ttl=60)
     def get_dashboard_stats(_db: Session, current_role: str, current_user_id: int):
-        if current_role == "reviewer":
+        if current_role == "admin":
+            base_query = _db.query(ProcessNote)
+        elif current_role == "reviewer":
             base_query = _db.query(ProcessNote).filter(ProcessNote.status.in_(["UNDER_REVIEW", "APPROVED"]))
         else:
             base_query = _db.query(ProcessNote).filter(ProcessNote.created_by == current_user_id)
@@ -76,7 +78,9 @@ try:
         total_notes = sum(status_data.values())
 
         avg_query = _db.query(func.avg(ValidationRun.overall_score)).join(ProcessNote, ValidationRun.process_note_id == ProcessNote.id)
-        if current_role == "reviewer":
+        if current_role == "admin":
+            pass
+        elif current_role == "reviewer":
             avg_query = avg_query.filter(ProcessNote.status.in_(["UNDER_REVIEW", "APPROVED"]))
         else:
             avg_query = avg_query.filter(ProcessNote.created_by == current_user_id)
@@ -86,7 +90,9 @@ try:
 
     @st.cache_data(ttl=60)
     def get_dashboard_notes(_db: Session, current_role: str, current_user_id: int, status_filter: str):
-        if current_role == "reviewer":
+        if current_role == "admin":
+            base_query = _db.query(ProcessNote.id, ProcessNote.process_name, ProcessNote.version, ProcessNote.team, ProcessNote.status, ProcessNote.updated_at)
+        elif current_role == "reviewer":
             base_query = _db.query(ProcessNote.id, ProcessNote.process_name, ProcessNote.version, ProcessNote.team, ProcessNote.status, ProcessNote.updated_at).filter(ProcessNote.status.in_(["UNDER_REVIEW", "APPROVED"]))
         else:
             base_query = _db.query(ProcessNote.id, ProcessNote.process_name, ProcessNote.version, ProcessNote.team, ProcessNote.status, ProcessNote.updated_at).filter(ProcessNote.created_by == current_user_id)

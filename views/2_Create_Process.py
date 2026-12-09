@@ -181,10 +181,16 @@ try:
         current_note = None
     else:
         current_user_id = st.session_state.get("current_user_id")
-        existing_notes = db.query(ProcessNote).filter(
-            ProcessNote.created_by == current_user_id,
-            ProcessNote.status.in_(["DRAFT", "NEEDS_REVISION", "WARNING", "PASS", "UNDER_REVIEW"])
-        ).order_by(ProcessNote.id.desc()).all()
+        current_role = st.session_state.get("current_user_role", "creator")
+        if current_role == "admin":
+            existing_notes = db.query(ProcessNote).filter(
+                ProcessNote.status.in_(["DRAFT", "NEEDS_REVISION", "WARNING", "PASS", "UNDER_REVIEW"])
+            ).order_by(ProcessNote.id.desc()).all()
+        else:
+            existing_notes = db.query(ProcessNote).filter(
+                ProcessNote.created_by == current_user_id,
+                ProcessNote.status.in_(["DRAFT", "NEEDS_REVISION", "WARNING", "PASS", "UNDER_REVIEW"])
+            ).order_by(ProcessNote.id.desc()).all()
         if not existing_notes:
             st.info("You don't have any existing drafts to edit.")
             st.stop()
