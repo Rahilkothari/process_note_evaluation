@@ -67,8 +67,14 @@ def main():
 
     role = st.session_state.get("current_user_role", "creator")
 
-    # 5. Role-based Navigation Grouping (Strict 2-Role System: Reviewer vs Creator)
-    if role == "reviewer":
+    # 5. Role-based Navigation Grouping (Admin, Reviewer, Creator)
+    if role == "admin":
+        pages = {
+            "Process Workspace": [dashboard_page, create_page, validation_page],
+            "Governance Hub": [review_page],
+            "Institutional Repository": [view_all_page, version_history_page],
+        }
+    elif role == "reviewer":
         pages = {
             "Governance Hub": [dashboard_page, review_page],
             "Institutional Repository": [view_all_page, version_history_page],

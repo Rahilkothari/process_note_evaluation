@@ -187,8 +187,14 @@ def is_authorized_email(email: str) -> bool:
 def get_role_for_email(email: str) -> str:
     email = (email or "").lower().strip()
 
-    reviewer_emails = [
+    admin_emails = [
         "rahilkk07@gmail.com",
+    ]
+
+    if email in admin_emails:
+        return "admin"
+
+    reviewer_emails = [
         "rahilkko+07@gmail.com",
         "jayati.kapadia@kotakeducationfoundation.org",
         "tanvi.parulekar@kotakeducationfoundation.org",

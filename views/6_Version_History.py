@@ -16,7 +16,9 @@ try:
     @st.cache_data(ttl=60)
     def get_all_notes_history_metadata(_db: Session, role: str, user_id: int):
         query = _db.query(ProcessNote.id, ProcessNote.process_name, ProcessNote.version, ProcessNote.status, ProcessNote.created_at)
-        if role == "reviewer":
+        if role == "admin":
+            notes = query.all()
+        elif role == "reviewer":
             notes = query.filter(ProcessNote.status.in_(["UNDER_REVIEW", "APPROVED"])).all()
         else:
             notes = query.filter(ProcessNote.created_by == user_id).all()
