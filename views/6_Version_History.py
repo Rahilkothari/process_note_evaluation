@@ -16,10 +16,14 @@ try:
     @st.cache_data(ttl=60)
     def get_all_notes_history_metadata(_db: Session, role: str, user_id: int):
         query = _db.query(ProcessNote.id, ProcessNote.process_name, ProcessNote.version, ProcessNote.status, ProcessNote.created_at)
+        user_email = (st.session_state.get("synced_user_email") or "").lower()
         if role == "admin":
             notes = query.all()
         elif role == "reviewer":
             notes = query.filter(ProcessNote.status.in_(["UNDER_REVIEW", "APPROVED"])).all()
+        elif "aswathi" in user_email:
+            from sqlalchemy import or_
+            notes = query.filter(or_(ProcessNote.created_by == user_id, ProcessNote.team.ilike("%volunteer%"))).all()
         else:
             notes = query.filter(ProcessNote.created_by == user_id).all()
         return [{"id": n.id, "process_name": n.process_name, "version": n.version, "status": n.status, "created_at": n.created_at} for n in notes]

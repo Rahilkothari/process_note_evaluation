@@ -347,8 +347,15 @@ try:
     current_user_id = st.session_state.get("current_user_id")
 
     valid_statuses = ["DRAFT", "NEEDS_REVISION", "WARNING", "PASS", "UNDER_REVIEW"]
+    user_email = (st.session_state.get("synced_user_email") or "").lower()
     if current_role == "admin":
         base_query = db.query(ProcessNote).filter(
+            ProcessNote.status.in_(valid_statuses)
+        )
+    elif "aswathi" in user_email:
+        from sqlalchemy import or_
+        base_query = db.query(ProcessNote).filter(
+            or_(ProcessNote.created_by == current_user_id, ProcessNote.team.ilike("%volunteer%")),
             ProcessNote.status.in_(valid_statuses)
         )
     else:

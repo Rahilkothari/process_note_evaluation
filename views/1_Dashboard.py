@@ -60,10 +60,14 @@ try:
 
     @st.cache_data(ttl=60)
     def get_dashboard_stats(_db: Session, current_role: str, current_user_id: int):
+        user_email = (st.session_state.get("synced_user_email") or "").lower()
         if current_role == "admin":
             base_query = _db.query(ProcessNote)
         elif current_role == "reviewer":
             base_query = _db.query(ProcessNote).filter(ProcessNote.status.in_(["UNDER_REVIEW", "APPROVED"]))
+        elif "aswathi" in user_email:
+            from sqlalchemy import or_
+            base_query = _db.query(ProcessNote).filter(or_(ProcessNote.created_by == current_user_id, ProcessNote.team.ilike("%volunteer%")))
         else:
             base_query = _db.query(ProcessNote).filter(ProcessNote.created_by == current_user_id)
 
@@ -82,6 +86,9 @@ try:
             pass
         elif current_role == "reviewer":
             avg_query = avg_query.filter(ProcessNote.status.in_(["UNDER_REVIEW", "APPROVED"]))
+        elif "aswathi" in user_email:
+            from sqlalchemy import or_
+            avg_query = avg_query.filter(or_(ProcessNote.created_by == current_user_id, ProcessNote.team.ilike("%volunteer%")))
         else:
             avg_query = avg_query.filter(ProcessNote.created_by == current_user_id)
         avg_score = avg_query.scalar() or 0.0
@@ -90,10 +97,14 @@ try:
 
     @st.cache_data(ttl=60)
     def get_dashboard_notes(_db: Session, current_role: str, current_user_id: int, status_filter: str):
+        user_email = (st.session_state.get("synced_user_email") or "").lower()
         if current_role == "admin":
             base_query = _db.query(ProcessNote.id, ProcessNote.process_name, ProcessNote.version, ProcessNote.team, ProcessNote.status, ProcessNote.updated_at)
         elif current_role == "reviewer":
             base_query = _db.query(ProcessNote.id, ProcessNote.process_name, ProcessNote.version, ProcessNote.team, ProcessNote.status, ProcessNote.updated_at).filter(ProcessNote.status.in_(["UNDER_REVIEW", "APPROVED"]))
+        elif "aswathi" in user_email:
+            from sqlalchemy import or_
+            base_query = _db.query(ProcessNote.id, ProcessNote.process_name, ProcessNote.version, ProcessNote.team, ProcessNote.status, ProcessNote.updated_at).filter(or_(ProcessNote.created_by == current_user_id, ProcessNote.team.ilike("%volunteer%")))
         else:
             base_query = _db.query(ProcessNote.id, ProcessNote.process_name, ProcessNote.version, ProcessNote.team, ProcessNote.status, ProcessNote.updated_at).filter(ProcessNote.created_by == current_user_id)
 

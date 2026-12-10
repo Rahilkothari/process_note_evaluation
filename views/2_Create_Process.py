@@ -182,8 +182,15 @@ try:
     else:
         current_user_id = st.session_state.get("current_user_id")
         current_role = st.session_state.get("current_user_role", "creator")
+        user_email = (st.session_state.get("synced_user_email") or "").lower()
         if current_role == "admin":
             existing_notes = db.query(ProcessNote).filter(
+                ProcessNote.status.in_(["DRAFT", "NEEDS_REVISION", "WARNING", "PASS", "UNDER_REVIEW"])
+            ).order_by(ProcessNote.id.desc()).all()
+        elif "aswathi" in user_email:
+            from sqlalchemy import or_
+            existing_notes = db.query(ProcessNote).filter(
+                or_(ProcessNote.created_by == current_user_id, ProcessNote.team.ilike("%volunteer%")),
                 ProcessNote.status.in_(["DRAFT", "NEEDS_REVISION", "WARNING", "PASS", "UNDER_REVIEW"])
             ).order_by(ProcessNote.id.desc()).all()
         else:
