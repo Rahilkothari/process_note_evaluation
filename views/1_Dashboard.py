@@ -65,7 +65,7 @@ try:
             base_query = _db.query(ProcessNote)
         elif current_role == "reviewer":
             base_query = _db.query(ProcessNote).filter(ProcessNote.status.in_(["UNDER_REVIEW", "APPROVED"]))
-        elif "aswathi" in user_email:
+        elif "ashwathi" in user_email:
             from sqlalchemy import or_
             base_query = _db.query(ProcessNote).filter(or_(ProcessNote.created_by == current_user_id, ProcessNote.team.ilike("%volunteer%")))
         else:
@@ -86,7 +86,7 @@ try:
             pass
         elif current_role == "reviewer":
             avg_query = avg_query.filter(ProcessNote.status.in_(["UNDER_REVIEW", "APPROVED"]))
-        elif "aswathi" in user_email:
+        elif "ashwathi" in user_email:
             from sqlalchemy import or_
             avg_query = avg_query.filter(or_(ProcessNote.created_by == current_user_id, ProcessNote.team.ilike("%volunteer%")))
         else:
@@ -102,7 +102,7 @@ try:
             base_query = _db.query(ProcessNote.id, ProcessNote.process_name, ProcessNote.version, ProcessNote.team, ProcessNote.status, ProcessNote.updated_at)
         elif current_role == "reviewer":
             base_query = _db.query(ProcessNote.id, ProcessNote.process_name, ProcessNote.version, ProcessNote.team, ProcessNote.status, ProcessNote.updated_at).filter(ProcessNote.status.in_(["UNDER_REVIEW", "APPROVED"]))
-        elif "aswathi" in user_email:
+        elif "ashwathi" in user_email:
             from sqlalchemy import or_
             base_query = _db.query(ProcessNote.id, ProcessNote.process_name, ProcessNote.version, ProcessNote.team, ProcessNote.status, ProcessNote.updated_at).filter(or_(ProcessNote.created_by == current_user_id, ProcessNote.team.ilike("%volunteer%")))
         else:

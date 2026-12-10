@@ -352,7 +352,7 @@ try:
         base_query = db.query(ProcessNote).filter(
             ProcessNote.status.in_(valid_statuses)
         )
-    elif "aswathi" in user_email:
+    elif "ashwathi" in user_email:
         from sqlalchemy import or_
         base_query = db.query(ProcessNote).filter(
             or_(ProcessNote.created_by == current_user_id, ProcessNote.team.ilike("%volunteer%")),

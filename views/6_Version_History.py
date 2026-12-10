@@ -21,7 +21,7 @@ try:
             notes = query.all()
         elif role == "reviewer":
             notes = query.filter(ProcessNote.status.in_(["UNDER_REVIEW", "APPROVED"])).all()
-        elif "aswathi" in user_email:
+        elif "ashwathi" in user_email:
             from sqlalchemy import or_
             notes = query.filter(or_(ProcessNote.created_by == user_id, ProcessNote.team.ilike("%volunteer%"))).all()
         else:

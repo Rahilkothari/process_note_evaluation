@@ -187,7 +187,7 @@ try:
             existing_notes = db.query(ProcessNote).filter(
                 ProcessNote.status.in_(["DRAFT", "NEEDS_REVISION", "WARNING", "PASS", "UNDER_REVIEW"])
             ).order_by(ProcessNote.id.desc()).all()
-        elif "aswathi" in user_email:
+        elif "ashwathi" in user_email:
             from sqlalchemy import or_
             existing_notes = db.query(ProcessNote).filter(
                 or_(ProcessNote.created_by == current_user_id, ProcessNote.team.ilike("%volunteer%")),
