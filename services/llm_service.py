@@ -810,13 +810,17 @@ Do NOT wrap the JSON in markdown code blocks. Return only the raw JSON string.
                 status = "NEEDS_REVISION"
                 severity = "HIGH"
 
+            issues_list = (data.get("issues") or [])[:2]
+            recs_list = (data.get("recommendations") or [])[:2]
+            questions_list = (data.get("questions") or [])[:1]
+
             return SectionValidationResult(
                 section=section_rules.get("name", "Unknown Section"),
                 status=status,
                 score=score,
-                issues=data.get("issues", []),
-                recommendations=data.get("recommendations", []),
-                questions=data.get("questions", []),
+                issues=issues_list,
+                recommendations=recs_list,
+                questions=questions_list,
                 severity=severity
             )
         except Exception as e:
