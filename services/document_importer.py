@@ -143,11 +143,22 @@ class DocumentImporter:
                 if sec_type == "table":
                     s_data = sec_cfg.get("default_rows", [])
                 elif sec_type == "flowchart":
-                    content = (
-                        "flowchart TD\n"
-                        f"    Start([Process Start: {new_note.process_name}]) --> Step1[\"1. Process Initiation\"]\n"
-                        "    Step1 --> End([Process Complete])"
-                    )
+                    steps_112 = parsed_sections.get("1.12", {}).get("structured_data", [])
+                    if steps_112 and isinstance(steps_112, list):
+                        lines = ["flowchart TD", f"    Start([START]) --> S1"]
+                        for idx, st_row in enumerate(steps_112, 1):
+                            act = str(st_row.get("Activity") or st_row.get("Activity title") or st_row.get("Step") or f"Step {idx}").replace('"', "'").strip()
+                            lines.append(f'    S{idx}["{idx}. {act}"]')
+                            if idx < len(steps_112):
+                                lines.append(f"    S{idx} --> S{idx + 1}")
+                        lines.append(f"    S{len(steps_112)} --> End([END])")
+                        content = "\n".join(lines)
+                    else:
+                        content = (
+                            "flowchart TD\n"
+                            f"    Start([Process Start: {new_note.process_name}]) --> Step1[\"1. Process Initiation\"]\n"
+                            "    Step1 --> End([Process Complete])"
+                        )
                 else:
                     content = ""
 
