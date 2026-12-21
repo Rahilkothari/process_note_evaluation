@@ -161,6 +161,13 @@ class MockProvider(LLMProvider):
                 severity = "MEDIUM"
 
         # Specific mock check for 1.12 Process Description
+        elif sec_id == "1.11":
+            section_specific_prompt = """
+MANDATORY AUDIT FOR SECTION 1.11 (PROCESS FLOWCHART):
+- Verify that the Mermaid flowchart (flowchart TD / graph TD) has a Start node, sequential process steps, and an End node.
+- ANTI-HALLUCINATION RULE: Before claiming any arrow/link (e.g. 'S7 --> S8') is missing or a node is disconnected, check the exact Mermaid text line-by-line. NEVER invent missing arrows that are already present.
+- If the flowchart is syntactically valid and connects Start through the process steps to End, assign PASS (Score: 100) or PASS (Score: 75) if a minor optional decision diamond could be added.
+"""
         elif sec_id == "1.12":
             if "input" not in content_lower and "tool" not in content_lower and "check" not in content_lower:
                 issues.append("Process Description lacks explicit details on data inputs, tools/systems used, and verification checks.")
@@ -646,6 +653,13 @@ MANDATORY AUDIT FOR SECTION 1.19 (ABBREVIATIONS & DEFINITIONS):
 - TYPOS & SPELLING: If an abbreviation expansion contains typographical errors (e.g. 'Inding' instead of 'India'), FLAG THE TYPO and assign PASS (Score: 75) so it is caught by creator and reviewer before final release.
 - If all acronyms are accurate, complete, and free of typos, assign PASS (Score: 100).
 """
+        elif sec_id == "1.11":
+            section_specific_prompt = """
+MANDATORY AUDIT FOR SECTION 1.11 (PROCESS FLOWCHART):
+- Verify that the Mermaid flowchart (flowchart TD / graph TD) has a Start node, sequential process steps, and an End node.
+- ANTI-HALLUCINATION RULE: Before claiming any arrow/link (e.g. 'S7 --> S8') is missing or a node is disconnected, check the exact Mermaid text line-by-line. NEVER invent missing arrows that are already present.
+- If the flowchart is syntactically valid and connects Start through the process steps to End, assign PASS (Score: 100) or PASS (Score: 75) if a minor optional decision diamond could be added.
+"""
         elif sec_id == "1.12":
             section_specific_prompt = """
 PRAGMATIC ENTERPRISE AUDIT FOR SECTION 1.12 (PROCESS DESCRIPTION):
@@ -730,6 +744,7 @@ Assess whether the content is complete, logical, and clearly documented from an 
 CORE GOVERNANCE PRINCIPLE - STRICT FIELD-ALIGNED AUDITING:
 - Users fill data strictly into the fields provided in each section's form or table.
 - NEVER penalize a user or flag a discrepancy for missing fields, policy declarations, or criteria that were never requested in the form.
+- STRICT ANTI-HALLUCINATION: Before flagging any missing link, row, or field, verify it is genuinely absent from the provided content. Never fabricate defects.
 - If the required fields of the section are populated with legitimate operational content, the section should PASS (Score: 100 or 75).
 
 4-TIER FIXED SCORING SCALE (0, 50, 75, 100):
