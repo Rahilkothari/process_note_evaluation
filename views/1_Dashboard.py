@@ -178,15 +178,26 @@ try:
     recent_notes = get_dashboard_notes(db, current_role, current_user_id, status_filter)
 
     if recent_notes:
-        hcol1, hcol2, hcol3, hcol4 = st.columns([3, 2, 2, 2])
-        with hcol1: st.markdown("**Process Name**")
-        with hcol2: st.markdown("**Team**")
-        with hcol3: st.markdown("**Status**")
-        with hcol4: st.markdown("**Last Updated**")
+        if current_role == "admin":
+            hcol1, hcol2, hcol3, hcol4, hcol5 = st.columns([3, 2, 2, 2, 1])
+            with hcol1: st.markdown("**Process Name**")
+            with hcol2: st.markdown("**Team**")
+            with hcol3: st.markdown("**Status**")
+            with hcol4: st.markdown("**Last Updated**")
+            with hcol5: st.markdown("**Action**")
+        else:
+            hcol1, hcol2, hcol3, hcol4 = st.columns([3, 2, 2, 2])
+            with hcol1: st.markdown("**Process Name**")
+            with hcol2: st.markdown("**Team**")
+            with hcol3: st.markdown("**Status**")
+            with hcol4: st.markdown("**Last Updated**")
         st.markdown("<hr style='margin: 0.5em 0;'>", unsafe_allow_html=True)
 
         for note in recent_notes:
-            col1, col2, col3, col4 = st.columns([3, 2, 2, 2])
+            if current_role == "admin":
+                col1, col2, col3, col4, col5 = st.columns([3, 2, 2, 2, 1])
+            else:
+                col1, col2, col3, col4 = st.columns([3, 2, 2, 2])
             with col1:
                 if st.button(f"{note['process_name']} (v{note['version']})", key=f"btn_{note['id']}", use_container_width=True):
                     st.session_state.selected_note_id = note['id']
@@ -208,6 +219,15 @@ try:
                 st.markdown(f"<div style='padding-top: 8px;'>{note['status'].replace('_', ' ')}</div>", unsafe_allow_html=True)
             with col4:
                 st.markdown(f"<div style='padding-top: 8px;'>{note['updated_at'].strftime('%Y-%m-%d %H:%M')}</div>", unsafe_allow_html=True)
+            if current_role == "admin":
+                with col5:
+                    if st.button("🗑️", key=f"del_note_{note['id']}", help=f"Delete {note['process_name']} (v{note['version']})"):
+                        target_note = db.query(ProcessNote).filter(ProcessNote.id == note['id']).first()
+                        if target_note:
+                            db.delete(target_note)
+                            db.commit()
+                            st.cache_data.clear()
+                            st.rerun()
             st.markdown("<hr style='margin: 0.5em 0; border-color: #F1F5F9;'>", unsafe_allow_html=True)
     else:
         st.markdown(f"""
