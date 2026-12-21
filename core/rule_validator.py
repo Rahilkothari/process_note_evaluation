@@ -172,10 +172,6 @@ class RuleValidator:
                         issues.append(f"Row {idx}: Activity title is missing.")
                     if not desc:
                         issues.append(f"Row {idx}: Activity description is missing.")
-                    else:
-                        desc_words = len(desc.split())
-                        if desc_words < 5:
-                            issues.append(f"Row {idx} ('{act}'): Activity description is too brief ({desc_words} words). Sub-steps, tools, hand-offs, and verification checks must be clearly articulated.")
 
             # 1.13 RACI Matrix
             elif section.section_id == "1.13":
