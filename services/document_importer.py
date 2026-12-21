@@ -88,7 +88,8 @@ class DocumentImporter:
             for row in appr_data:
                 role = str(row.get("Role", "")).lower()
                 name = str(row.get("Name", "")).strip()
-                if not name or name.lower() in ["n/a", "none"]:
+                if not name or name.lower() in ["n/a", "none", "name", "tbd", "placeholder", "name of process owner"]:
+                    row["Name"] = ""
                     continue
                 if "owner" in role:
                     new_note.process_owner = name
@@ -105,8 +106,10 @@ class DocumentImporter:
         rev_data = parsed_sections.get("1.3", {}).get("structured_data", [])
         if rev_data and isinstance(rev_data, list) and len(rev_data) > 0:
             row0 = rev_data[0]
-            new_note.effective_date = str(row0.get("Effective Date", "")).strip() or None
-            new_note.next_review_date = str(row0.get("Next Review Date", "")).strip() or None
+            eff = str(row0.get("Effective Date", "")).strip()
+            nxt = str(row0.get("Next Review Date", "")).strip()
+            new_note.effective_date = None if eff.lower() in ["", "dd/mm/yyyy", "yyyy/mm/dd", "n/a", "none"] else eff
+            new_note.next_review_date = None if nxt.lower() in ["", "dd/mm/yyyy", "yyyy/mm/dd", "n/a", "none"] else nxt
 
         db.add(new_note)
         db.flush()
