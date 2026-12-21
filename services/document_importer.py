@@ -123,6 +123,21 @@ class DocumentImporter:
             content = data.get("content")
             s_data = data.get("structured_data")
 
+            # Strip placeholder strings from all imported table cells
+            if s_data and isinstance(s_data, list):
+                placeholders = {
+                    "name", "sign", "name of process owner", "dd/mm/yyyy",
+                    "yyyy/mm/dd", "dd-mm-yyyy", "yyyy-mm-dd", "none", "tbd"
+                }
+                for row in s_data:
+                    if isinstance(row, dict):
+                        for k, v in list(row.items()):
+                            val_s = str(v).strip() if v is not None else ""
+                            if val_s.lower() in placeholders:
+                                row[k] = ""
+                            elif "dd/mm/yyyy" in val_s.lower():
+                                row[k] = re.sub(r'(?i)dd/mm/yyyy\s*', '', val_s).strip(" ()")
+
             # Fallback if section wasn't in the document: create clean empty or default
             if not content and not s_data:
                 if sec_type == "table":
