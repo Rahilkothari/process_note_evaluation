@@ -68,25 +68,7 @@ class RuleValidator:
         
         section_config = next((s for s in config.get("sections", []) if s["id"] == section.section_id), None)
         if not section_config:
-            # Consolidate identical row-level issues into a single concise line
-        consolidated = []
-        row_groups = {}
-        for iss in issues:
-            m = re.match(r'^Row\s+(\d+):\s*(.+)$', iss)
-            if m:
-                r_num, msg = m.group(1), m.group(2)
-                row_groups.setdefault(msg, []).append(r_num)
-            else:
-                if iss not in consolidated:
-                    consolidated.append(iss)
-
-        for msg, r_nums in row_groups.items():
-            if len(r_nums) == 1:
-                consolidated.append(f"Row {r_nums[0]}: {msg}")
-            else:
-                consolidated.append(f"Rows {', '.join(r_nums)}: {msg}")
-
-        return consolidated
+            return issues
 
         # Check for text sections depth and substance
         if section_config["type"] == "text":
@@ -131,25 +113,7 @@ class RuleValidator:
 
             if not valid_rows:
                 issues.append("Table is empty or contains no valid operational records. Required fields cannot be blank.")
-                # Consolidate identical row-level issues into a single concise line
-        consolidated = []
-        row_groups = {}
-        for iss in issues:
-            m = re.match(r'^Row\s+(\d+):\s*(.+)$', iss)
-            if m:
-                r_num, msg = m.group(1), m.group(2)
-                row_groups.setdefault(msg, []).append(r_num)
-            else:
-                if iss not in consolidated:
-                    consolidated.append(iss)
-
-        for msg, r_nums in row_groups.items():
-            if len(r_nums) == 1:
-                consolidated.append(f"Row {r_nums[0]}: {msg}")
-            else:
-                consolidated.append(f"Rows {', '.join(r_nums)}: {msg}")
-
-        return consolidated
+                return issues
 
             # 1.1 Approval matrix
             if section.section_id == "1.1":
