@@ -245,13 +245,31 @@ try:
         user_options = {f"{u['email']} ({u['role']})": u['id'] for u in users_meta}
         selected_user_key = st.selectbox("Select User", list(user_options.keys()))
         new_role = st.selectbox("New Role", ["creator", "reviewer", "admin"])
-        if st.button("Update Role"):
-            target_user = db.query(User).filter(User.id == user_options[selected_user_key]).first()
-            if target_user:
-                target_user.role = new_role
-                db.commit()
-                st.cache_data.clear()
-                st.success(f"Updated {target_user.email} to {new_role}")
+        col_u1, col_u2 = st.columns([1, 1])
+        with col_u1:
+            if st.button("Update Role", use_container_width=True):
+                target_user = db.query(User).filter(User.id == user_options[selected_user_key]).first()
+                if target_user:
+                    target_user.role = new_role
+                    db.commit()
+                    st.cache_data.clear()
+                    st.success(f"Updated {target_user.email} to {new_role}")
+        with col_u2:
+            if st.button("🗑️ Delete Selected User", use_container_width=True):
+                target_uid = user_options[selected_user_key]
+                if target_uid == current_user_id:
+                    st.error("You cannot delete your own active Admin account.")
+                else:
+                    from models.database import Notification
+                    db.query(ProcessNote).filter(ProcessNote.created_by == target_uid).update({"created_by": None})
+                    db.query(Notification).filter(Notification.user_id == target_uid).delete()
+                    target_user = db.query(User).filter(User.id == target_uid).first()
+                    if target_user:
+                        db.delete(target_user)
+                        db.commit()
+                        st.cache_data.clear()
+                        st.success(f"Deleted user {target_user.email} (all process notes preserved).")
+                        st.rerun()
 
 finally:
     db.close()
