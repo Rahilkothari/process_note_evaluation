@@ -386,7 +386,7 @@ class DocumentImporter:
                     # Cut off at next section header
                     parts = re.split(r'\n\s*1\.\d+', snippet)
                     if parts:
-                        res = parts[0].replace(kw, "").strip().lstrip(":- \t\n")
+                        res = re.sub(rf'(?i)^\s*{re.escape(kw)}s?\s*[:\-–—]?\s*\n?', '', parts[0]).strip()
                         break
         return res
 
