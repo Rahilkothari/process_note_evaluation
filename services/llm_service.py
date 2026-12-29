@@ -661,18 +661,23 @@ MANDATORY AUDIT FOR SECTION 1.11 (PROCESS FLOWCHART):
 - If the flowchart is syntactically valid and connects Start through the process steps to End, assign PASS (Score: 100) or PASS (Score: 75) if a minor optional decision diamond could be added.
 """
         elif sec_id == "1.12":
-            section_specific_prompt = """
-PRAGMATIC ENTERPRISE AUDIT FOR SECTION 1.12 (PROCESS DESCRIPTION):
-- Evaluate whether the section provides an understandable, practical sequence of operational steps from start to finish.
-- STRICT ANTI-NITPICKING RULES:
-  1) DO NOT count words in individual rows or demand that short procedural steps (e.g. ERP approvals, sign-offs, quotation requests, receipts) be bloated with unnecessary sub-steps. Crisp, concise steps are good practice.
-  2) DO NOT penalize calendar range timelines (e.g. 'April to March', 'May to August', 'Q1-Q3', 'Ongoing', 'As per schedule') - these are standard, legitimate operational timelines in program and field interventions.
-  3) DO NOT flag slash-separated role titles (e.g. 'SPOC / Coordinator', 'Manager / Project Head') as dual accountability. These are standard role designations.
-  4) Focus ONLY on genuine macro gaps:
-     - Is any major process phase from the flowchart or scope completely missing?
-     - Are any step descriptions literally blank or missing core procedure?
-- If the workflow covers the key operational activities with plausible roles and timelines, assign PASS (Score: 100) or PASS (Score: 75 with at most 1 practical refinement tip).
-- Limit feedback to at most 1-2 high-value, actionable points. NEVER output a long laundry list of repetitive row-by-row complaints.
+            is_analytics = any(k in team_lower for k in ["mera", "mis", "analytics", "bi"]) or "mera" in section_content.lower()[:300]
+            if is_analytics:
+                section_specific_prompt = """
+AUDIT FOR SECTION 1.12 (PROCESS DESCRIPTION - MERA / MIS / ANALYTICS):
+- Since ad-hoc data analysis and field-merging cannot be scripted step-by-step, evaluate on broad workflow contours and strict Maker-Checker governance.
+- Verify that the workflow clearly states who prepares each dataset/report (Maker) and who verifies/checks it before release (Checker).
+- Flag WARNING (Score: 50) only if Maker-Checker ownership is missing or major workflow stages are blank. Otherwise assign PASS (Score: 100 or 75).
+- Limit feedback to at most 1-2 high-value, actionable points.
+"""
+            else:
+                section_specific_prompt = """
+AUDIT FOR SECTION 1.12 (PROCESS DESCRIPTION - STANDARD WORKFLOW):
+- Must explain the process step-by-step, covering actual activities performed, clear sequence, and teams/persons involved.
+- If the description is limited to a brief 2-3 line high-level summary without step-by-step activities and role ownership, FLAG THIS GAP and assign WARNING (Score: 50).
+- DO NOT penalize standard calendar range timelines (e.g. 'April to March', 'Q1-Q3', 'Ongoing') or slash-separated role titles (e.g. 'SPOC / Coordinator').
+- If the workflow covers key operational activities step-by-step with clear roles and sequence, assign PASS (Score: 100) or PASS (Score: 75 with at most 1 refinement tip).
+- Limit feedback to at most 1-2 high-value, actionable points.
 """
         elif sec_id == "1.13":
             section_specific_prompt = """

@@ -255,12 +255,12 @@ class DocumentImporter:
                     best_match_table = raw_table
                     best_t_idx = t_idx
 
-            if best_match_table and best_match_score >= 2:
+            if best_match_table and best_match_score >= 1:
                 assigned_tables.add(best_t_idx)
                 structured_rows = self._table_to_dicts(best_match_table, expected_fields)
                 sections_data[sid] = {"type": "table", "content": None, "structured_data": structured_rows}
 
-        # 2. Extract Text Sections (Scope 1.6, Intro 1.9, Objective 1.10, etc.)
+        # 2. Extract Text Sections (Scope 1.6, Intro 1.9, Objective 1.10, Flowchart 1.11)
         for sid in ["1.6", "1.9", "1.10", "1.11"]:
             cfg = self.sections_by_id.get(sid, {})
             keywords = SECTION_KEYWORDS.get(sid, [])
@@ -270,6 +270,18 @@ class DocumentImporter:
                     sections_data[sid] = {"type": "flowchart", "content": extracted_text, "structured_data": None}
                 else:
                     sections_data[sid] = {"type": "text", "content": extracted_text, "structured_data": None}
+
+        # 2b. Fallback for 1.12 (Process Description) if written as numbered paragraphs instead of a table
+        if "1.12" not in sections_data:
+            text_112 = self._extract_section_text(full_text, "1.12", SECTION_KEYWORDS.get("1.12", ["process description"]))
+            if text_112:
+                step_matches = re.findall(r'(?:^|\n)\s*(\d+)\.\s+([^\n–—-]+?)\s*[–—-]\s*(.+?)(?=(?:\n\s*\d+\.\s+)|\Z)', text_112, re.DOTALL)
+                if step_matches:
+                    rows_112 = [
+                        {"Step": s_num, "Activity": s_title.strip(), "Description": s_desc.strip(), "Owner/Role": "", "TAT": ""}
+                        for s_num, s_title, s_desc in step_matches
+                    ]
+                    sections_data["1.12"] = {"type": "table", "content": None, "structured_data": rows_112}
 
         # 3. For any remaining table sections that didn't match via strict header overlap,
         # assign remaining unassigned tables in sequential order
