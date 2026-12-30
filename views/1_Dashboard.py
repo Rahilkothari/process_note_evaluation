@@ -222,12 +222,18 @@ try:
             if current_role == "admin":
                 with col5:
                     if st.button("🗑️", key=f"del_note_{note['id']}", help=f"Delete {note['process_name']} (v{note['version']})"):
-                        target_note = db.query(ProcessNote).filter(ProcessNote.id == note['id']).first()
-                        if target_note:
-                            db.delete(target_note)
-                            db.commit()
-                            st.cache_data.clear()
-                            st.rerun()
+                        try:
+                            from models.database import Notification
+                            db.query(Notification).filter(Notification.process_note_id == note['id']).delete()
+                            target_note = db.query(ProcessNote).filter(ProcessNote.id == note['id']).first()
+                            if target_note:
+                                db.delete(target_note)
+                                db.commit()
+                                st.cache_data.clear()
+                                st.rerun()
+                        except Exception as e:
+                            db.rollback()
+                            st.error(f"Failed to delete note: {e}")
             st.markdown("<hr style='margin: 0.5em 0; border-color: #F1F5F9;'>", unsafe_allow_html=True)
     else:
         st.markdown(f"""
