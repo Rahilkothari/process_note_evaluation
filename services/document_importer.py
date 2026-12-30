@@ -271,7 +271,29 @@ class DocumentImporter:
                 else:
                     sections_data[sid] = {"type": "text", "content": extracted_text, "structured_data": None}
 
-        # 2b. Fallback for 1.12 (Process Description) if written as numbered paragraphs instead of a table
+        # 2b. Fallback for 1.6 (Scope) and 1.9 (Introduction) when Word auto-numbering omits "1.6"/"1.9"
+        if "1.6" not in sections_data:
+            m_16 = re.search(r'(This process covers\b.*?)(?=\n\s*(?:Since 2007|The objectives of|1\.7|1\.9)|\Z)', full_text, re.DOTALL | re.IGNORECASE)
+            if m_16:
+                sections_data["1.6"] = {"type": "text", "content": m_16.group(1).strip(), "structured_data": None}
+
+        if "1.9" not in sections_data:
+            m_19 = re.search(r'(Since 2007,\s*Kotak Education Foundation.*?)(?=\n\s*(?:The objectives of|1\.10)|\Z)', full_text, re.DOTALL | re.IGNORECASE)
+            if m_19:
+                sections_data["1.9"] = {"type": "text", "content": m_19.group(1).strip(), "structured_data": None}
+
+        # 2c. Fallback for 1.15 (Exception & Change Management) by header keyword
+        if "1.15" not in sections_data:
+            cfg_115 = self.sections_by_id.get("1.15", {})
+            ef_115 = cfg_115.get("fields", [])
+            for t_idx, t_info in enumerate(tables_list):
+                hdr_str = " ".join(str(c).lower() for c in (t_info["table"][0] if t_info["table"] else []))
+                if "exception" in hdr_str:
+                    assigned_tables.add(t_idx)
+                    sections_data["1.15"] = {"type": "table", "content": None, "structured_data": self._table_to_dicts(t_info["table"], ef_115)}
+                    break
+
+        # 2d. Fallback for 1.12 (Process Description) if written as numbered paragraphs instead of a table
         if "1.12" not in sections_data:
             text_112 = self._extract_section_text(full_text, "1.12", SECTION_KEYWORDS.get("1.12", ["process description"]))
             if text_112:
