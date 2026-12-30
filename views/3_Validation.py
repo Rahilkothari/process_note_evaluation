@@ -323,6 +323,9 @@ def render_inline_section_editor(sec_def, section, current_note, db, key_suffix=
 
     elif sec_type in ["flowchart", "file"]:
         current_chart = section.content if section else ""
+        if current_chart and ("graph " in current_chart or "flowchart " in current_chart):
+            from core.ui_utils import render_mermaid_flowchart
+            render_mermaid_flowchart(current_chart, show_code_toggle=False)
         with st.form(f"inline_edit_{sec_id}_{key_suffix}"):
             st.markdown(f"Update Mermaid flowchart syntax for **Section {sec_id}**:")
             new_flow = st.text_area("Mermaid Flowchart Code:", value=current_chart or "", height=140)
