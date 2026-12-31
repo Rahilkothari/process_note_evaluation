@@ -132,24 +132,9 @@ class ValidationEngine:
         # 2. Cross-section validation disabled to strictly adhere to standard format and guidelines
         cross_section_issues = []
 
-        # 3. Aggregate scores using 3-tier section weights (Core Governance/Ops > Boundaries/Compliance > Supporting)
-        tier1_secs = {"1.1", "1.3", "1.5", "1.11", "1.12", "1.13", "1.15", "1.16"}
-        tier2_secs = {"1.6", "1.7", "1.8", "1.10", "1.14", "1.17", "1.18"}
-
-        weighted_sum = 0.0
-        total_weight = 0.0
-        for sec_obj, res in zip(note.sections, section_results):
-            sid = str(sec_obj.section_id)
-            if sid in tier1_secs:
-                w = 3.0
-            elif sid in tier2_secs:
-                w = 1.5
-            else:
-                w = 1.0
-            weighted_sum += res.score * w
-            total_weight += w
-
-        raw_score = (weighted_sum / total_weight) if total_weight > 0 else 0.0
+        # 3. Aggregate scores strictly based on the 22 standard sections
+        total_score = sum([res.score for res in section_results]) if section_results else 0
+        raw_score = total_score / len(section_results) if section_results else 0
         overall_score = max(0.0, round(raw_score, 1))
 
         critical_issues = sum([1 for res in section_results if res.severity == "HIGH"])
