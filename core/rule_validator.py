@@ -290,6 +290,9 @@ class RuleValidator:
                     kpi_desc = get_field_val(row, ["Description", "Parameters / KPIs", "KPI", "Parameter"])
                     if not kpi_desc or kpi_desc.lower() in ["na", "none", "nan"]:
                         issues.append(f"Row {idx}: KPI Description / Parameter is missing.")
+                    kpi_target = get_field_val(row, ["Target", "Target Benchmark", "Benchmark"])
+                    if not kpi_target or kpi_target.lower() in ["na", "none", "nan", "tbd"]:
+                        issues.append(f"Row {idx}: KPI Target is missing.")
 
             # 1.21 Innovations
             elif section.section_id == "1.21":
@@ -299,6 +302,17 @@ class RuleValidator:
                     na_terms = ["na", "n/a", "none", "nil", "not applicable", ""]
                     if imp in na_terms and plan in na_terms:
                         issues.append(f"Row {idx}: Innovations cannot be plain 'NA'. If no innovation is currently deployed, document baseline status and future tech roadmap (e.g., 'Baseline SOP; automated MIS alerts planned for FY27').")
+
+        # Flag unfinished draft placeholders across any table section
+        if section.structured_data:
+            ph_terms = ["timeline to be confirmed", "insert folder link", "to be confirmed", "dd/mm/yyyy"]
+            for idx, row in enumerate(section.structured_data, 1):
+                if isinstance(row, dict) and any(str(v).strip() for v in row.values() if v is not None):
+                    for v in row.values():
+                        v_low = str(v or "").lower()
+                        if any(ph in v_low for ph in ph_terms):
+                            issues.append(f"Row {idx}: Contains unfinished placeholder text. Replace with actual details.")
+                            break
 
         # Consolidate identical row-level issues into a single concise line
         consolidated = []
